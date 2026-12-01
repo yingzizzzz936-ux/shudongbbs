@@ -1,0 +1,100 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>搜尋</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="old">
+<div class="page">
+
+  <div class="topbar">
+    <div class="logo">▌樹洞 BBS</div>
+    <div class="stats">
+      <span>此刻在線 <b>3</b> 人</span>
+      <span id="whoami">未登錄</span>
+    </div>
+  </div>
+
+  <div class="loginbar" id="loginbar">
+    訪客　·　未登錄　·　<a href="login.html" style="color:#2b4a7a;text-decoration:none;">登錄</a>　<a href="register.html" style="color:#2b4a7a;text-decoration:none;">註冊</a>
+  </div>
+
+  <div class="navrow" id="nav"></div>
+
+  <div class="searchrow">
+    <form action="search.html" method="get" style="display:flex;gap:6px;flex:1;margin:0;">
+      <input name="q" id="q" type="text" placeholder="搜尋帖子…" autocomplete="off">
+      <button class="wbtn" type="submit">搜尋</button>
+    </form>
+  </div>
+
+  <div class="content" style="max-width:1000px;margin:0 auto;">
+    <div style="font-size:11.5px;color:#6b6357;letter-spacing:1px;margin-bottom:8px;" id="hint"></div>
+    <table class="ftable">
+      <thead><tr><th>標題</th><th class="au">作者</th><th class="rp">回覆</th><th class="lr">日期</th></tr></thead>
+      <tbody id="list"></tbody>
+    </table>
+  </div>
+
+  <div class="pfoot">
+    樹洞 BBS v1.0　｜　建於 2021 年 3 月<br>
+    <span class="tiny">本論壇為虛構作品。如需幫助：12356（全國 24 小時心理援助熱線）</span>
+  </div>
+
+</div>
+
+<script src="data.js"></script>
+<script>
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+var LOGGED = null;
+try { LOGGED = localStorage.getItem("hl_login"); } catch (e) {}
+if (LOGGED === "moon") {
+  document.getElementById("whoami").innerHTML = '登錄中：<b>半個月亮</b>';
+  document.getElementById("loginbar").innerHTML =
+    '半個月亮　·　<a href="pm.html" style="color:#2b4a7a;text-decoration:none;">私信匣</a>　' +
+    '<a href="logout.html" style="color:#2b4a7a;text-decoration:none;">登出</a>　' +
+    '<a href="index.html" style="color:#2b4a7a;text-decoration:none;">回版塊</a>';
+}
+
+document.getElementById("nav").innerHTML =
+  BOARDS.map(function (x) { return '<a class="tab" href="index.html?b=' + x.id + '">' + x.name + '</a>'; }).join("") +
+  '<a class="tab lock" href="locked.html">🔒 精華區</a>' +
+  '<a class="tab lock" href="locked.html">🔒 管理後台</a>' +
+  '<span class="tab on">搜尋</span>';
+
+var q = (new URLSearchParams(location.search).get("q") || "").trim();
+document.getElementById("q").value = q;
+
+var hits = [];
+if (q) {
+  var lq = q.toLowerCase();
+  THREADS.forEach(function (t) {
+    var un = USERS[t.author] ? USERS[t.author].name : t.author;
+    if ((t.title + " " + t.body + " " + un).toLowerCase().indexOf(lq) >= 0) hits.push(t);
+  });
+}
+hits.sort(function (x, y) { return x.date < y.date ? 1 : -1; });
+
+document.getElementById("hint").textContent = q
+  ? ("「" + q + "」　找到 " + hits.length + " 篇")
+  : "輸入一個字，或一個名字。";
+
+var rows = "";
+hits.forEach(function (t) {
+  var un = USERS[t.author] ? USERS[t.author].name : t.author;
+  var title = t.deleted
+    ? '<a class="dead" href="thread.html?id=' + t.id + '">' + esc(t.title) + '</a>'
+    : '<a href="thread.html?id=' + t.id + '">' + esc(t.title) + '</a>';
+  rows += '<tr><td>' + title +
+          (t.snippet ? '<div class="snip">' + esc(t.snippet) + '</div>' : '') +
+          '</td><td class="au"><a href="user.html?u=' + t.author + '" style="color:#6b6357;">' + esc(un) + '</a></td>' +
+          '<td class="rp">' + (t.deleted ? "—" : t.replies.length) + '</td>' +
+          '<td class="lr">' + t.date.slice(0, 10) + '</td></tr>';
+});
+document.getElementById("list").innerHTML = rows || '<tr><td colspan="4">沒有結果。</td></tr>';
+</script>
+</body>
+</html>

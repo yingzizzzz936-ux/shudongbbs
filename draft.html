@@ -1,0 +1,109 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>草稿</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="old">
+<div class="page">
+
+  <div class="topbar">
+    <div class="logo">▌樹洞 BBS</div>
+    <div class="stats">
+      <span>此刻在線 <b>3</b> 人</span>
+      <span>登錄中：<b>半個月亮</b></span>
+    </div>
+  </div>
+
+  <div class="loginbar">
+    半個月亮　·　<a href="pm.html" style="color:#2b4a7a;text-decoration:none;">私信匣</a>　<a href="logout.html" style="color:#2b4a7a;text-decoration:none;">登出</a>　<a href="user.html?u=hui" style="color:#2b4a7a;text-decoration:none;">回個人頁</a>
+  </div>
+
+  <div class="navrow">
+    <a class="tab" href="index.html?b=sd">樹洞</a>
+    <a class="tab" href="index.html?b=yao">用藥</a>
+    <a class="tab" href="index.html?b=radio">深夜電台</a>
+    <a class="tab lock" href="locked.html">🔒 精華區</a>
+    <a class="tab lock" href="locked.html">🔒 管理後台</a>
+    <span class="tab on">草稿箱</span>
+  </div>
+
+  <div class="content" style="max-width:760px;margin:0 auto;">
+
+    <div id="gate">
+      <table class="ftable">
+        <thead><tr><th colspan="2">草稿箱</th></tr></thead>
+        <tr><td colspan="2">
+          這個資料夾有 1 篇未送出的草稿。<br>
+          已設定密碼。<br><br>
+          <span style="color:#8a8172;">（他留下的密碼提示：那一天我開了一個多小時。）</span><br>
+          <span style="color:#8a8172;font-size:11px;">（正確的數字不在這裡。他寫在別的站上。）</span>
+        </td></tr>
+        <tr>
+          <td class="au" style="width:70px;">密碼</td>
+          <td>
+            <input id="k" type="text" inputmode="numeric" autocomplete="off"
+              style="width:160px;background:#fffdf4;border:1px solid #8a8172;font-family:inherit;font-size:13px;padding:4px 8px;">
+            <button class="wbtn" onclick="openDraft()">開啟</button>
+            <span id="msg" style="margin-left:8px;font-size:11.5px;color:#8c3a3a;"></span>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div id="body" style="display:none;">
+      <table class="ftable">
+        <thead><tr><th colspan="2">草稿　·　未送出　·　2026-01-09 04:11</th></tr></thead>
+        <tr>
+          <td class="au" style="width:80px;">收件人</td>
+          <td>思粵</td>
+        </tr>
+        <tr>
+          <td colspan="2" style="line-height:2.1;">
+            你不要來找我。<br>
+            我把我東西整理好了，放在一個地方。<br>
+            你找不到的。<br><br>
+            牌我收起來了。<br>
+            少的那一張我找到了。<br>
+            在口袋裡。<br><br>
+            對不起。<br>
+            還有，謝謝你每天都問我吃了沒有。
+          </td>
+        </tr>
+      </table>
+
+      <div style="margin-top:12px;font-size:11.5px;color:#8a8172;">
+        這篇沒有送出去。收件匣裡沒有它。
+      </div>
+
+      <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="wbtn" href="f08.html" style="text-decoration:none;display:inline-block;">離開論壇</a>
+        <a class="wbtn" href="thread.html?id=s01" style="text-decoration:none;display:inline-block;">去他最後那一帖</a>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="pfoot">
+    樹洞 BBS v1.0　｜　建於 2021 年 3 月<br>
+    <span class="tiny">本論壇為虛構作品。如需幫助：12356（全國 24 小時心理援助熱線）</span>
+  </div>
+
+</div>
+
+<script>
+function openDraft() {
+  var v = document.getElementById("k").value.replace(/[^0-9]/g, "");
+  if (v === "0147" || v === "014712" || v === "14712") {
+    document.getElementById("gate").style.display = "none";
+    document.getElementById("body").style.display = "block";
+  } else {
+    document.getElementById("msg").textContent = "密碼錯誤。";
+  }
+}
+document.getElementById("k").addEventListener("keydown", function (e) { if (e.key === "Enter") openDraft(); });
+</script>
+</body>
+</html>

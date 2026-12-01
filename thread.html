@@ -1,0 +1,178 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>帖子</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="old">
+<div class="page">
+
+  <div class="topbar">
+    <div class="logo">▌樹洞 BBS</div>
+    <div class="stats">
+      <span>此刻在線 <b>3</b> 人</span>
+      <span>今日訪客: <b>1</b> 人</span>
+      <span id="whoami">未登錄</span>
+    </div>
+  </div>
+
+  <div class="loginbar" id="loginbar">
+    訪客　·　未登錄　·　<a href="login.html" style="color:#2b4a7a;text-decoration:none;">登錄</a>　<a href="register.html" style="color:#2b4a7a;text-decoration:none;">註冊</a>
+  </div>
+
+  <div class="navrow" id="nav"></div>
+
+  <div class="searchrow">
+    <form action="search.html" method="get" style="display:flex;gap:6px;flex:1;margin:0;">
+      <input name="q" type="text" placeholder="搜尋帖子…" autocomplete="off">
+      <button class="wbtn" type="submit">搜尋</button>
+    </form>
+  </div>
+
+  <div class="content" style="max-width:1000px;margin:0 auto;">
+    <div id="main"></div>
+
+    <div id="replybox" style="margin-top:10px;">
+      <div style="display:flex;gap:6px;">
+        <input id="rt" type="text" placeholder="回覆這篇" maxlength="80" autocomplete="off"
+          style="flex:1;background:#fffdf4;border:1px solid #8a8172;font-family:inherit;font-size:12px;padding:4px 6px;">
+        <button class="wbtn" type="button" onclick="reply()">回覆</button>
+      </div>
+      <div id="rmsg" style="font-size:11px;color:#8c3a3a;min-height:16px;margin-top:4px;"></div>
+    </div>
+  </div>
+
+  <div class="pfoot">
+    樹洞 BBS v1.0　｜　建於 2021 年 3 月<br>
+    <span class="tiny">本論壇為虛構作品。如需幫助：12356（全國 24 小時心理援助熱線）</span>
+  </div>
+
+</div>
+
+<script src="data.js"></script>
+<script>
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function uname(k) { if (k === "me") return "你"; return USERS[k] ? USERS[k].name : k; }
+function rich(s) {
+  return esc(s)
+    .replace(/\n/g, "<br>")
+    .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
+    .replace(/([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g, '<a href="mailto:$1">$1</a>');
+}
+
+var id = new URLSearchParams(location.search).get("id");
+var t = null;
+for (var i = 0; i < THREADS.length; i++) { if (THREADS[i].id === id) t = THREADS[i]; }
+if (!t && id && id.indexOf("my_") === 0) {
+  try {
+    var mine = JSON.parse(localStorage.getItem("hl_posts") || "[]");
+    for (var j = 0; j < mine.length; j++) {
+      if (mine[j].id === id) {
+        t = { id: id, date: mine[j].date, author: "me", title: mine[j].title,
+              body: mine[j].body, replies: [], mine: true };
+      }
+    }
+  } catch (e) {}
+}
+
+var cur = t ? (t.board || "sd") : "sd";
+var nav = BOARDS.map(function (x) {
+  return x.id === cur
+    ? '<span class="tab on">' + x.name + '</span>'
+    : '<a class="tab" href="index.html?b=' + x.id + '">' + x.name + '</a>';
+}).join("");
+nav += '<a class="tab lock" href="locked.html">🔒 精華區</a><a class="tab lock" href="locked.html">🔒 管理後台</a>';
+document.getElementById("nav").innerHTML = nav;
+
+var el = document.getElementById("main");
+if (!t) {
+  el.innerHTML = '<table class="ftable"><tr><td>查無此帖。</td></tr></table>';
+  document.getElementById("replybox").style.display = "none";
+} else {
+  document.title = t.title;
+
+  var h = '<table class="ftable">' +
+          '<thead><tr><th colspan="2"><div class="topicbar" style="background:none;padding:0;">' +
+          '<span>' + (t.sticky ? '<span class="tag st">置頂</span>' : '') + (t.essence ? '<span class="tag es">精</span>' : '') + '主題：' + esc(t.title) + '</span>' +
+          '<span>' + (t.deleted ? "已刪除" : t.date.slice(0, 10)) + '</span></div></th></tr></thead>';
+
+  h += '<tr><td class="poster"><div class="nm"><a href="user.html?u=' + t.author +
+       '" style="color:#2b4a7a;text-decoration:none;">' + esc(uname(t.author)) + '</a></div>' +
+       '<div class="meta">' + t.date.slice(0, 10) + '<br>樓主</div></td>' +
+       '<td class="body"><div class="when">' + t.date + '</div>' +
+       '<div style="margin-top:8px;' + (t.deleted ? 'color:#8a8172;font-style:italic;' : '') + '">' +
+       rich(t.body) + '</div>';
+
+  (t.attach || []).forEach(function (a) {
+    if (a.kind === "img") {
+      h += '<figure class="scanwrap" style="margin-top:14px;"><a href="' + a.src + '" target="_blank" rel="noopener">' +
+           '<img src="' + a.src + '" alt="' + esc(a.name) + '"></a>' +
+           '<figcaption>附件　' + esc(a.name) + '</figcaption></figure>';
+    } else {
+      h += '<div class="audiobox" style="margin-top:14px;"><div class="lbl">附件　' + esc(a.name) + '</div>' +
+           '<audio controls preload="none" src="' + a.src + '"></audio></div>';
+    }
+  });
+
+  h += '</td></tr>';
+
+  t.replies.forEach(function (r) {
+    h += '<tr><td class="poster"><div class="nm"><a href="user.html?u=' + r.u +
+         '" style="color:#2b4a7a;text-decoration:none;">' + esc(uname(r.u)) + '</a></div>' +
+         '<div class="meta">' + r.d.slice(0, 10) + '</div></td>' +
+         '<td class="body"><div class="when">' + r.d + '</div>' +
+         '<div style="margin-top:8px;">' + rich(r.t) + '</div></td></tr>';
+  });
+
+  h += '</table>';
+
+  if (t.mine) {
+    h += '<div style="margin-top:10px;padding:8px 10px;border:1px dashed #a89e88;background:#f6efdd;font-size:11.5px;color:#6b6357;">' +
+         '這篇只有你看得到。別人也看不到。</div>';
+  }
+
+  if (id === "s01") {
+    h += '<div style="margin-top:10px;padding:8px 10px;border:1px dashed #a89e88;background:#f6efdd;font-size:11.5px;color:#6b6357;">' +
+         '這三條回覆沒有人回。帖子被刪掉了，但回覆還在。</div>';
+    var logged = false;
+    try { logged = localStorage.getItem("hl_login") === "moon"; } catch (e) {}
+    if (logged) {
+      h += '<div style="margin-top:12px;"><a class="wbtn" href="f08.html" style="text-decoration:none;display:inline-block;">點她的名字</a></div>';
+    } else {
+      h += '<div style="margin-top:12px;font-size:11.5px;color:#8a8172;">（這個人的名字點了沒有反應。你還沒有登入。）</div>';
+    }
+  }
+
+  el.innerHTML = h;
+}
+
+function reply() {
+  var v = (document.getElementById("rt").value || "").trim();
+  if (!v) return;
+  document.getElementById("rt").value = "";
+  var d = new Date();
+  var z = function (n) { return String(n).padStart(2, "0"); };
+  var stamp = d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) +
+              " " + z(d.getHours()) + ":" + z(d.getMinutes());
+  var tr = document.createElement("tr");
+  tr.innerHTML = '<td class="poster"><div class="nm">你</div><div class="meta">' + stamp.slice(0, 10) +
+                 '</div></td><td class="body"><div class="when">' + stamp +
+                 '</div><div style="margin-top:8px;">' + esc(v).replace(/\n/g, "<br>") + '</div></td>';
+  document.getElementById("main").querySelector("table").appendChild(tr);
+  document.getElementById("rmsg").textContent = "（已送出。這是你的回覆。）";
+}
+</script>
+<script>
+try {
+  if (localStorage.getItem("hl_login") === "moon") {
+    var w = document.getElementById("whoami"); if (w) w.innerHTML = '登錄中：<b>半個月亮</b>';
+    var lb = document.getElementById("loginbar");
+    if (lb) lb.innerHTML = '半個月亮　·　<a href="pm.html" style="color:#2b4a7a;text-decoration:none;">私信匣</a>　' +
+      '<a href="logout.html" style="color:#2b4a7a;text-decoration:none;">登出</a>　' +
+      '<a href="index.html" style="color:#2b4a7a;text-decoration:none;">回版塊</a>';
+  }
+} catch (e) {}
+</script></body>
+</html>

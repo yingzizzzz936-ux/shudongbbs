@@ -1,0 +1,98 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>訪客記錄</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="old">
+<div class="page">
+
+  <div class="topbar">
+    <div class="logo">▌樹洞 BBS</div>
+    <div class="stats">
+      <span>此刻在線 <b>3</b> 人</span>
+      <span>今日訪客: <b>1</b> 人</span>
+      <span>未登錄</span>
+    </div>
+  </div>
+
+  <div class="loginbar">
+    訪客　·　未登錄　·　<a href="index.html" style="color:#2b4a7a;text-decoration:none;">回版塊</a>
+  </div>
+
+  <div class="navrow">
+    <a class="tab" href="index.html?b=sd">樹洞</a>
+    <a class="tab" href="index.html?b=yao">用藥</a>
+    <a class="tab" href="index.html?b=radio">深夜電台</a>
+    <span class="tab lock">🔒 精華區</span>
+    <span class="tab lock">🔒 管理後台</span>
+    <span class="tab on">訪客記錄</span>
+  </div>
+
+  <div class="content" style="max-width:860px;margin:0 auto;">
+    <table class="ftable">
+      <thead>
+        <tr><th style="width:150px">時間</th><th style="width:110px">帳號</th><th>動作</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <div style="margin-top:22px;font-size:12.5px;color:#4a4238;line-height:2.1;">
+      回岸 最後一次登入：<b style="color:#7a2a24;">2026-01-09　04:12</b><br>
+      他沒有登出。
+    </div>
+  </div>
+
+  <div class="pfoot">
+    樹洞 BBS v1.0　｜　建於 2021 年 3 月<br>
+    <span class="tiny">本論壇為虛構作品。如需幫助：12356（全國 24 小時心理援助熱線）</span>
+  </div>
+
+</div>
+
+<script>
+var LOG = [
+  ["2026-01-12　03:20", "思粵",   "瀏覽　最後一次"],
+  ["2026-01-12　03:19", "思粵",   "瀏覽　最後一次"],
+  ["2026-01-11　02:11", "訪客",   "瀏覽　最後一次"],
+  ["2026-01-10　21:02", "思粵",   "瀏覽　最後一次"],
+  ["2026-01-09　04:40", "思粵",   "瀏覽　最後一次"],
+  ["2026-01-09　04:12", "回岸",   "最後一次登入"],
+  ["2026-01-09　04:11", "回岸",   "儲存草稿"],
+  ["2026-01-09　04:09", "回岸",   "刪除帖子　最後一次"],
+  ["2026-01-04　12:00", "版主",   "回覆　有人知道回岸去哪裡了嗎"],
+  ["2026-01-03　03:10", "思粵",   "發帖　有人知道回岸去哪裡了嗎"],
+  ["2025-12-21　02:30", "思粵",   "回覆　這個版是不是越來越安靜了"],
+  ["2025-11-22　04:05", "回岸",   "回覆　我朋友十九歲"],
+  ["2025-07-04　03:25", "思粵",   "回覆　我爺爺只記得我"],
+  ["2025-02-16　23:09", "回岸",   "回覆　我做了個遊戲"],
+  ["2024-03-20　04:20", "回岸",   "回覆　奶奶走了"],
+  ["2023-12-05　01:03", "半個月亮", "回覆　沒媽的孩子"],
+  ["2023-10-02　03:11", "半個月亮", "回覆　醫生說我是重鬱症"],
+  ["2023-09-14　04:02", "半個月亮", "回覆　我從樓上跳下去了"],
+  ["2023-09-14　03:16", "思粵",   "回覆　我從樓上跳下去了"],
+  ["2023-09-14　02:41", "半個月亮", "註冊"]
+];
+
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+var html = "";
+LOG.forEach(function (r) {
+  html += '<tr><td class="lr" style="width:auto;color:#6b6357;">' + esc(r[0]) + '</td>' +
+          '<td class="au" style="width:auto;">' + esc(r[1]) + '</td>' +
+          '<td>' + esc(r[2]) + '</td></tr>';
+});
+
+var d = new Date();
+var z = function (n) { return String(n).padStart(2, "0"); };
+var now = d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) +
+          "　" + z(d.getHours()) + ":" + z(d.getMinutes());
+html = '<tr><td style="color:#7a2a24;">' + now + '</td><td style="color:#7a2a24;">你</td>' +
+       '<td style="color:#7a2a24;">瀏覽　訪客記錄</td></tr>' + html;
+
+document.getElementById("rows").innerHTML = html;
+</script>
+</body>
+</html>

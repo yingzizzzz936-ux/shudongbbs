@@ -1,0 +1,88 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>你還在嗎</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sheet">
+
+  <div class="head">
+    <div class="room">回岸檔案室</div>
+    <div class="no">未　編　號</div>
+  </div>
+
+  <div class="meta">
+    <div><b>物件</b>訊息</div>
+    <div><b>來源</b>本機</div>
+    <div><b>狀態</b>未讀</div>
+  </div>
+
+  <div class="rule"></div>
+
+  <div class="chatbox" style="margin-top:8px;">
+    <div class="who">梁思粵　03:20</div>
+    <div class="say">你還在嗎</div>
+  </div>
+
+  <div class="chatbox" style="margin-top:10px;">
+    <div class="who">梁思粵　03:21</div>
+    <div class="say">我打開了<br>看完了</div>
+  </div>
+
+  <div class="chatbox" style="margin-top:10px;">
+    <div class="who">梁思粵　03:21</div>
+    <div class="say">你怎麼不說話</div>
+  </div>
+
+  <div class="note" style="margin-top:24px;">
+    <div class="note-h">【你】</div>
+    <p>你不是他。<br>
+    你也回不了她。</p>
+    <p>但你可以寫一句話。<br>
+    這句話會留在你自己的機器裡，只有你看得到。</p>
+  </div>
+
+  <div class="chatinput" id="replyRow" style="margin-top:16px;">
+    <input id="r" type="text" placeholder="寫一句" autocomplete="off" maxlength="60">
+    <button onclick="send()">發送</button>
+  </div>
+
+  <div class="chatbox" id="after" style="display:none;margin-top:14px;">
+    <div class="who">沒有送出去</div>
+    <div class="say" id="echo"></div>
+  </div>
+
+  <div class="note" id="nextRow" style="display:none;border-style:dashed;background:rgba(255,250,236,.22);">
+    <p>她會一直等下去。<br>
+    這不是你的錯，也不是她的。</p>
+    <p>如果你身邊有一個像他那樣的人，<br>
+    今晚問他一句「你吃了嗎」。</p>
+    <p class="small" style="color:#6c6152;">
+      如果那個人是你自己——<br>
+      12356（全国 24 小时心理援助热线）
+    </p>
+  </div>
+
+  <div class="foot">
+    <a href="index.html" style="color:#6b6357;">回論壇</a>
+  </div>
+
+</div>
+
+<script>
+function send(){
+  var v = (document.getElementById("r").value || "").trim();
+  if (!v) return;
+  try { localStorage.setItem("hl_last_word", v); } catch (e) {}
+  document.getElementById("echo").textContent = v;
+  document.getElementById("replyRow").style.display = "none";
+  document.getElementById("after").style.display = "block";
+  document.getElementById("nextRow").style.display = "block";
+}
+document.getElementById("r").addEventListener("keydown", function(e){ if (e.key === "Enter") send(); });
+</script>
+</body>
+</html>

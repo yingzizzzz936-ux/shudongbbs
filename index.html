@@ -1,0 +1,187 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>樹洞 BBS</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="old">
+<div class="page">
+
+  <div class="topbar">
+    <div class="logo">▌樹洞 BBS</div>
+    <div class="stats">
+      <span>此刻在線 <b>3</b> 人</span>
+      <span>今日訪客: <b>1</b> 人</span>
+      <span id="whoami">未登錄</span>
+    </div>
+  </div>
+
+  <div class="loginbar" id="loginbar">
+    訪客　·　未登錄　·　<a href="login.html" style="color:#2b4a7a;text-decoration:none;">登錄</a>　<a href="register.html" style="color:#2b4a7a;text-decoration:none;">註冊</a>
+  </div>
+
+  <div class="navrow" id="nav"></div>
+
+  <div class="searchrow">
+    <form action="search.html" method="get" style="display:flex;gap:6px;flex:1;margin:0;">
+      <input name="q" type="text" placeholder="搜尋帖子…" autocomplete="off">
+      <button class="wbtn" type="submit">搜尋</button>
+    </form>
+  </div>
+
+  <div class="content">
+    <div id="np" style="max-width:1000px;margin:0 auto 8px;"></div>
+
+    <table class="ftable">
+      <thead>
+        <tr>
+          <th>標題</th>
+          <th class="au">作者</th>
+          <th class="rp">回覆</th>
+          <th class="lr">最後回覆</th>
+        </tr>
+      </thead>
+      <tbody id="list"></tbody>
+    </table>
+
+    <div class="pagerline" id="pager"></div>
+
+    <div class="adstrip">
+      <div class="adbox"><b>深夜食堂</b>凌晨兩點到五點<br>熱湯免費</div>
+      <div class="adbox"><b>安心診所</b>週三夜診<br>不用排隊</div>
+      <div class="adbox"><b>二手書交換</b>一本換一本<br>店裡有貓</div>
+      <div class="adbox"><b>凌晨電台</b>FM 103.3<br>天亮前都在</div>
+      <div class="adbox"><b>白噪音下載</b>雨聲・電扇<br>免費</div>
+    </div>
+  </div>
+
+  <div class="pfoot">
+    樹洞 BBS v1.0　｜　建於 2021 年 3 月<br>
+    最後維護時間：<span id="mt"></span><br>
+    論壇已穩定運行：<span id="days"></span> 天<br>
+    <span class="tiny">本論壇為虛構作品。如需幫助：12356（全國 24 小時心理援助熱線）</span><br>
+    <a href="visit.html" class="wbtn" style="display:inline-block;margin-top:10px;text-decoration:none;">📋 訪客記錄</a>
+  </div>
+
+</div>
+
+<script src="data.js"></script>
+<script>
+var qs = new URLSearchParams(location.search);
+var b = qs.get("b") || "sd";
+var p = parseInt(qs.get("p") || "1", 10);
+if (isNaN(p) || p < 1) p = 1;
+
+var board = BOARDS.filter(function (x) { return x.id === b; })[0] || BOARDS[0];
+b = board.id;
+
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+/* 標籤列 */
+var nav = BOARDS.map(function (x) {
+  return x.id === b
+    ? '<span class="tab on">' + x.name + '</span>'
+    : '<a class="tab" href="index.html?b=' + x.id + '">' + x.name + '</a>';
+}).join("");
+nav += '<a class="tab lock" href="locked.html">🔒 精華區</a>';
+nav += '<a class="tab lock" href="locked.html">🔒 管理後台</a>';
+document.getElementById("nav").innerHTML = nav;
+
+/* 本地留言 */
+var MINE = [];
+try { MINE = JSON.parse(localStorage.getItem("hl_posts") || "[]"); } catch (e) { MINE = []; }
+if (!Array.isArray(MINE)) MINE = [];
+
+var list = THREADS.filter(function (t) { return (t.board || "sd") === b; });
+list.sort(function (x, y) { if (!!y.sticky !== !!x.sticky) { return y.sticky ? 1 : -1; } return x.date < y.date ? 1 : -1; });
+MINE.filter(function (t) { return t.board === b; }).forEach(function (t) {
+  list.unshift({ id: t.id, board: b, date: t.date, author: "me", title: t.title,
+                 body: t.body, replies: [], mine: true });
+});
+
+/* 發新帖 */
+document.getElementById("np").innerHTML =
+  '<button class="wbtn" id="npbtn" type="button">＋ 發新帖</button>' +
+  '<div id="npform" style="display:none;margin-top:8px;padding:10px;border:1px solid #a89e88;background:#f6efdd;">' +
+  '<input id="npt" type="text" placeholder="標題" maxlength="40" ' +
+  'style="width:100%;box-sizing:border-box;background:#fffdf4;border:1px solid #8a8172;' +
+  'font-family:inherit;font-size:12px;padding:4px 6px;margin-bottom:6px;">' +
+  '<textarea id="npb" placeholder="想寫什麼" maxlength="600" ' +
+  'style="width:100%;box-sizing:border-box;min-height:80px;background:#fffdf4;border:1px solid #8a8172;' +
+  'font-family:inherit;font-size:12px;padding:6px;"></textarea>' +
+  '<div style="margin-top:6px;"><button class="wbtn" type="button" onclick="post()">送出</button>' +
+  '<span style="margin-left:8px;font-size:11px;color:#8a8172;">（這篇只有你看得到）</span></div></div>';
+
+document.getElementById("npbtn").onclick = function () {
+  var f = document.getElementById("npform");
+  f.style.display = f.style.display === "none" ? "block" : "none";
+};
+
+function post() {
+  var t = (document.getElementById("npt").value || "").trim();
+  var body = (document.getElementById("npb").value || "").trim();
+  if (!t || !body) { return; }
+  var d = new Date();
+  var z = function (n) { return String(n).padStart(2, "0"); };
+  var stamp = d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) +
+              " " + z(d.getHours()) + ":" + z(d.getMinutes());
+  MINE.unshift({ id: "my_" + Date.now(), board: b, date: stamp, title: t, body: body });
+  try { localStorage.setItem("hl_posts", JSON.stringify(MINE)); } catch (e) {}
+  location.reload();
+}
+
+/* 列表 */
+var total = Math.ceil(list.length / PER_PAGE) || 1;
+if (p > total) p = total;
+var start = (p - 1) * PER_PAGE;
+
+var rows = "";
+list.slice(start, start + PER_PAGE).forEach(function (t) {
+  var uname = t.mine ? "你" : (USERS[t.author] ? USERS[t.author].name : t.author);
+  var badge = (t.sticky ? '<span class="tag st">置頂</span>' : '') + (t.essence ? '<span class="tag es">精</span>' : '');
+  var title = t.deleted
+    ? badge + '<a class="dead" href="thread.html?id=' + t.id + '">' + esc(t.title) + '</a>'
+    : badge + '<a href="thread.html?id=' + t.id + '">' + esc(t.title) + '</a>';
+  var au = t.mine
+    ? '<span style="color:#8b6b3a;">你</span>'
+    : '<a href="user.html?u=' + t.author + '" style="color:#6b6357;">' + esc(uname) + '</a>';
+  var rp = t.mine ? "—" : t.replies.length;
+  var lr = "—";
+  if (t.replies.length) {
+    var last = t.replies[t.replies.length - 1];
+    var ln = USERS[last.u] ? USERS[last.u].name : last.u;
+    lr = esc(ln) + '<br>' + last.d.slice(0, 10);
+  } else if (t.mine) {
+    lr = "只有你看得到";
+  }
+  rows += '<tr><td>' + title + '</td><td class="au">' + au + '</td>' +
+          '<td class="rp">' + rp + '</td><td class="lr">' + lr + '</td></tr>';
+});
+document.getElementById("list").innerHTML = rows || '<tr><td colspan="4">這個版沒有帖子。</td></tr>';
+
+var pg = "";
+if (p > 1) pg += '<a href="index.html?b=' + b + '&p=' + (p - 1) + '">上一頁</a>　';
+pg += '第 ' + p + ' / ' + total + ' 頁　共 ' + list.length + ' 帖';
+if (p < total) pg += '　<a href="index.html?b=' + b + '&p=' + (p + 1) + '">下一頁</a>';
+document.getElementById("pager").innerHTML = pg;
+
+/* 頁腳 */
+var now = new Date();
+document.getElementById("mt").textContent = now.getFullYear() + " 年 " + (now.getMonth() + 1) + " 月 " + now.getDate() + " 日";
+var since = new Date("2021-03-08T00:00:00");
+document.getElementById("days").textContent = Math.floor((Date.now() - since.getTime()) / 86400000);
+</script>
+<script>
+try {
+  if (localStorage.getItem("hl_login") === "moon") {
+    var w = document.getElementById("whoami"); if (w) w.innerHTML = '登錄中：<b>半個月亮</b>';
+    var lb = document.getElementById("loginbar");
+    if (lb) lb.innerHTML = '半個月亮　·　<a href="pm.html" style="color:#2b4a7a;text-decoration:none;">私信匣</a>　' +
+      '<a href="logout.html" style="color:#2b4a7a;text-decoration:none;">登出</a>　' +
+      '<a href="index.html" style="color:#2b4a7a;text-decoration:none;">回版塊</a>';
+  }
+} catch (e) {}
+</script></body>
+</html>
