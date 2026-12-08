@@ -83,7 +83,7 @@ var nav = BOARDS.map(function (x) {
     ? '<span class="tab on">' + x.name + '</span>'
     : '<a class="tab" href="index.html?b=' + x.id + '">' + x.name + '</a>';
 }).join("");
-nav += '<a class="tab lock" href="locked.html">🔒 精華區</a><a class="tab lock" href="locked.html">🔒 管理後台</a>';
+nav += '<a class="tab lock" href="locked.html?b=essence">🔒 精華區</a><a class="tab lock" href="locked.html?b=admin">🔒 管理後台</a>';
 document.getElementById("nav").innerHTML = nav;
 
 var el = document.getElementById("main");
@@ -174,5 +174,6 @@ try {
       '<a href="index.html" style="color:#2b4a7a;text-decoration:none;">回版塊</a>';
   }
 } catch (e) {}
-</script></body>
+</script><script src="auth.js"></script>
+</body>
 </html>

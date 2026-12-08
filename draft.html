@@ -25,8 +25,8 @@
     <a class="tab" href="index.html?b=sd">樹洞</a>
     <a class="tab" href="index.html?b=yao">用藥</a>
     <a class="tab" href="index.html?b=radio">深夜電台</a>
-    <a class="tab lock" href="locked.html">🔒 精華區</a>
-    <a class="tab lock" href="locked.html">🔒 管理後台</a>
+    <a class="tab lock" href="locked.html?b=essence">🔒 精華區</a>
+    <a class="tab lock" href="locked.html?b=admin">🔒 管理後台</a>
     <span class="tab on">草稿箱</span>
   </div>
 
@@ -104,6 +104,12 @@ function openDraft() {
   }
 }
 document.getElementById("k").addEventListener("keydown", function (e) { if (e.key === "Enter") openDraft(); });
+</script>
+<script src="auth.js"></script>
+<script>
+try {
+  if (localStorage.getItem("hl_login") !== "moon") { location.replace("login.html"); }
+} catch (e) {}
 </script>
 </body>
 </html>
